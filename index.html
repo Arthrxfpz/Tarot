@@ -185,6 +185,21 @@ textarea:focus,input[type=text]:focus{border-color:var(--bdr-hi);box-shadow:0 0 
 .pslot.act .pslot-name{color:var(--gold);}
 .pslot.done .pslot-name{color:var(--gold-dk);}
 
+/* ── reveal button top banner ── */
+#reveal-top{
+  display:none;
+  width:100%;max-width:640px;
+  margin-bottom:18px;
+  animation:fadeUp .4s ease both;
+}
+#reveal-top .btn-main{
+  margin-top:0;
+  font-size:.84rem;
+  padding:16px 26px;
+  box-shadow:0 0 36px rgba(201,168,76,.28);
+  letter-spacing:.2em;
+}
+
 /* shuffle btn */
 .btn-shuf{
   background:linear-gradient(135deg,#3A1040,#5C1F5C,#3A1040);background-size:200% 100%;
@@ -198,27 +213,40 @@ textarea:focus,input[type=text]:focus{border-color:var(--bdr-hi);box-shadow:0 0 
 /* cards area */
 .cards-wrap{
   width:100%;max-width:760px;background:rgba(7,7,15,.45);
-  border:1px solid var(--bdr);border-radius:6px;padding:16px;
+  border:1px solid var(--bdr);border-radius:6px;padding:14px;
+  opacity:0;pointer-events:none;
+  transition:opacity .55s ease, transform .55s ease;
+  transform:translateY(10px);
 }
-.cards-tip{font-size:.85rem;color:var(--dim);font-style:italic;text-align:center;margin-bottom:12px;}
-.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;}
+.cards-wrap.visible{
+  opacity:1;pointer-events:auto;
+  transform:translateY(0);
+}
+.cards-tip{font-size:.85rem;color:var(--dim);font-style:italic;text-align:center;margin-bottom:10px;}
 
-/* face-down card */
-.fcard{
-  width:54px;height:84px;border-radius:5px;cursor:pointer;transition:transform .18s,opacity .3s;
+/* ── compact card grid: all 78 cards visible ── */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(40px,1fr));
+  gap:5px;
 }
-.fcard:hover .fface{transform:translateY(-7px) scale(1.06);box-shadow:0 10px 20px rgba(0,0,0,.5),0 0 12px rgba(201,168,76,.2);}
-.fcard.used{opacity:.2;pointer-events:none;}
+
+/* face-down card — slightly smaller for full visibility */
+.fcard{
+  width:40px;height:62px;border-radius:4px;cursor:pointer;transition:transform .18s,opacity .3s;
+}
+.fcard:hover .fface{transform:translateY(-6px) scale(1.07);box-shadow:0 10px 20px rgba(0,0,0,.5),0 0 12px rgba(201,168,76,.22);}
+.fcard.used{opacity:.18;pointer-events:none;}
 .fface{
-  width:100%;height:100%;border-radius:5px;
+  width:100%;height:100%;border-radius:4px;
   background:linear-gradient(148deg,#160B2C,#240E40);
   border:1px solid rgba(201,168,76,.26);
   display:flex;align-items:center;justify-content:center;
   position:relative;overflow:hidden;
   transition:transform .18s,box-shadow .18s;
 }
-.fface::before{content:'';position:absolute;inset:4px;border:1px solid rgba(201,168,76,.12);border-radius:3px;}
-.fface::after{content:'✦';font-size:.95rem;color:rgba(201,168,76,.38);position:relative;z-index:1;}
+.fface::before{content:'';position:absolute;inset:3px;border:1px solid rgba(201,168,76,.12);border-radius:2px;}
+.fface::after{content:'✦';font-size:.8rem;color:rgba(201,168,76,.38);position:relative;z-index:1;}
 .fpat{position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 6px,rgba(201,168,76,.03) 6px,rgba(201,168,76,.03) 7px);}
 
 @keyframes shufAnim{
@@ -229,6 +257,34 @@ textarea:focus,input[type=text]:focus{border-color:var(--bdr-hi);box-shadow:0 0 
   100%{transform:translate(0,0) rotate(0deg);}
 }
 .fcard.shuf .fface{animation:shufAnim 1.15s cubic-bezier(.36,.07,.19,.97) both;}
+
+/* ── shuffle loading overlay ── */
+#shuf-loading{
+  display:none;
+  flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:32px;
+  width:100%;max-width:760px;
+}
+#shuf-loading.show{display:flex;}
+@keyframes cardFloat{
+  0%,100%{transform:translateY(0) rotate(-4deg);}
+  50%{transform:translateY(-10px) rotate(4deg);}
+}
+.shuf-cards-anim{display:flex;gap:-6px;position:relative;height:52px;width:80px;}
+.shuf-card-ghost{
+  position:absolute;width:36px;height:52px;border-radius:4px;
+  background:linear-gradient(148deg,#160B2C,#240E40);
+  border:1px solid rgba(201,168,76,.35);
+}
+.shuf-card-ghost:nth-child(1){left:0;animation:cardFloat 1s ease-in-out infinite;animation-delay:0s;}
+.shuf-card-ghost:nth-child(2){left:14px;animation:cardFloat 1s ease-in-out infinite;animation-delay:.18s;}
+.shuf-card-ghost:nth-child(3){left:28px;animation:cardFloat 1s ease-in-out infinite;animation-delay:.36s;}
+.shuf-loading-txt{
+  font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold-dk);
+  animation:shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer{0%,100%{opacity:.4;}50%{opacity:1;}}
 
 /* ══════════════════════════════
    SCREEN 4 — REVEAL
@@ -261,12 +317,45 @@ textarea:focus,input[type=text]:focus{border-color:var(--bdr-hi);box-shadow:0 0 
 .rname{font-family:'Cinzel',serif;font-size:.8rem;color:var(--text);text-align:center;letter-spacing:.04em;line-height:1.4;}
 .rrev{font-size:.72rem;color:var(--ruby);font-style:italic;margin-top:2px;}
 
+/* ── copy button ── */
+.btn-copy{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(201,168,76,.06);
+  border:1px solid var(--bdr-hi);
+  color:var(--gold-lt);
+  font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.16em;
+  text-transform:uppercase;cursor:pointer;border-radius:4px;padding:12px 22px;
+  transition:all .22s;width:100%;justify-content:center;
+}
+.btn-copy:hover{background:rgba(201,168,76,.12);box-shadow:0 0 20px rgba(201,168,76,.14);transform:translateY(-1px);}
+.btn-copy svg{flex-shrink:0;transition:transform .22s;}
+.btn-copy.copied{border-color:rgba(100,200,120,.5);color:#7edfaa;background:rgba(100,200,120,.06);}
+.btn-copy.copied svg{transform:scale(1.15);}
+
+/* ── zerar button ── */
+.btn-zerar{
+  background:transparent;
+  border:1px solid rgba(139,26,58,.45);
+  color:rgba(139,26,58,.85);
+  font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.16em;
+  text-transform:uppercase;cursor:pointer;border-radius:4px;padding:10px 20px;
+  transition:all .22s;
+}
+.btn-zerar:hover{border-color:var(--ruby);color:#e05575;background:rgba(139,26,58,.08);}
+
+/* ── s4 actions ── */
+.s4-actions{
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  width:100%;max-width:400px;
+}
+.s4-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;}
+
 /* ── responsive ── */
 @media(max-width:600px){
   .panel{padding:22px 16px;}
   .method-grid{grid-template-columns:1fr;}
-  .cards-grid{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));}
-  .fcard{width:46px;height:72px;}
+  .cards-grid{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px;}
+  .fcard{width:34px;height:53px;}
   .reveal-grid.g3x3{grid-template-columns:repeat(3,minmax(0,100px));}
   .rimg{width:88px;height:142px;}
 }
@@ -339,21 +428,35 @@ textarea:focus,input[type=text]:focus{border-color:var(--bdr-hi);box-shadow:0 0 
   <!-- Slots -->
   <div class="slots-row" id="slots-row"></div>
 
+  <!-- ✦ BOTÃO REVELAR — aparece aqui quando todas as cartas forem escolhidas ✦ -->
+  <div id="reveal-top">
+    <button class="btn btn-main" style="margin-top:0;" onclick="goReveal()">✦ &nbsp;Ver minha Leitura&nbsp; ✦</button>
+  </div>
+
   <!-- Shuffle + hint -->
   <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:20px;">
     <button class="btn-shuf" id="btn-shuf" onclick="doShuffle()">⟳ &nbsp;Embaralhar o Baralho</button>
     <span id="shuf-hint" style="font-size:.85rem;color:var(--dim);font-style:italic;">Embaralhe para começar a leitura</span>
   </div>
 
-  <!-- Cards -->
-  <div class="cards-wrap">
-    <div class="cards-tip" id="cards-tip">Embaralhe o baralho acima para ativar as cartas</div>
+  <!-- Loading animation (visível durante o embaralhamento) -->
+  <div id="shuf-loading">
+    <div class="shuf-cards-anim">
+      <div class="shuf-card-ghost"></div>
+      <div class="shuf-card-ghost"></div>
+      <div class="shuf-card-ghost"></div>
+    </div>
+    <div class="shuf-loading-txt">Embaralhando o Baralho…</div>
+  </div>
+
+  <!-- Cards (oculto até o primeiro embaralhamento) -->
+  <div class="cards-wrap" id="cards-wrap">
+    <div class="cards-tip" id="cards-tip">Clique em uma carta para escolhê-la</div>
     <div class="cards-grid" id="cards-grid"></div>
   </div>
 
   <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center;">
     <button class="btn btn-ghost" onclick="showScreen('s2')">← Voltar</button>
-    <button class="btn btn-main" id="btn-reveal" style="display:none;margin-top:0;width:auto;" onclick="goReveal()">Ver minha Leitura ✦</button>
   </div>
 </section>
 
@@ -368,9 +471,19 @@ textarea:focus,input[type=text]:focus{border-color:var(--bdr-hi);box-shadow:0 0 
   </div>
   <div id="qchip2" class="qchip" style="max-width:640px;"></div>
   <div class="reveal-grid" id="reveal-grid"></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-    <button class="btn btn-ghost" onclick="goShuffle2()">← Refazer Tiragem</button>
-    <button class="btn btn-main" style="margin-top:0;width:auto;" onclick="restart()">Nova Leitura ✦</button>
+
+  <div class="s4-actions">
+    <button class="btn-copy" id="btn-copy" onclick="copyLeitura()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+      <span id="btn-copy-txt">Copiar Leitura</span>
+    </button>
+    <div class="s4-row">
+      <button class="btn btn-ghost" onclick="goShuffle2()">← Refazer Tiragem</button>
+      <button class="btn btn-main" style="margin-top:0;width:auto;" onclick="restart()">Nova Leitura ✦</button>
+    </div>
+    <button class="btn-zerar" onclick="restart()">⊗ &nbsp;Zerar Leitura e Começar do Zero</button>
   </div>
 </section>
 
@@ -587,10 +700,20 @@ function buildShuffleScreen(){
     slot.innerHTML=`<div class="pslot-box${i===0?' act-slot':''}" id="slotbox-${i}"></div><div class="pslot-name">${p}</div>`;
     row.appendChild(slot);
   });
-  document.getElementById('btn-reveal').style.display='none';
+
+  // oculta botão revelar do topo
+  document.getElementById('reveal-top').style.display='none';
+
+  // oculta o grid de cartas até embaralhar
+  const cw=document.getElementById('cards-wrap');
+  cw.classList.remove('visible');
+
+  // oculta loading
+  document.getElementById('shuf-loading').classList.remove('show');
+
   document.getElementById('btn-shuf').disabled=false;
   document.getElementById('shuf-hint').textContent='Embaralhe para começar a leitura';
-  document.getElementById('cards-tip').textContent='Embaralhe o baralho acima para ativar as cartas';
+  document.getElementById('cards-tip').textContent='Clique em uma carta para escolhê-la';
   renderGrid();
 }
 
@@ -604,7 +727,7 @@ function renderGrid(){
     el.style.setProperty('--dr',(Math.random()*2-1).toFixed(2));
     el.innerHTML=`<div class="fface"><div class="fpat"></div></div>`;
     el.onclick=()=>pickCard(idx);
-    if(!S.shuffled) el.style.pointerEvents='none';
+    el.style.pointerEvents='none';
     grid.appendChild(el);
   });
 }
@@ -639,23 +762,43 @@ function doShuffle(){
     if(!confirm('Embaralhar novamente vai resetar as cartas escolhidas. Continuar?'))return;
     S.picked=[];S.deck=shuf([...CARDS]);buildShuffleScreen();
   }
-  const btn=document.getElementById('btn-shuf');btn.disabled=true;
+
+  const btn=document.getElementById('btn-shuf');
+  btn.disabled=true;
+
+  // mostra loading, oculta cartas durante embaralhamento
+  const cw=document.getElementById('cards-wrap');
+  cw.classList.remove('visible');
+  document.getElementById('shuf-loading').classList.add('show');
+  document.getElementById('shuf-hint').textContent='';
+
+  // anima as cartas mesmo ocultas (para reembaralhar internamente)
   document.querySelectorAll('.fcard').forEach(c=>{
     const f=c.querySelector('.fface');
     f.style.animation='none';void f.offsetWidth;f.style.animation='';
     c.classList.add('shuf');
   });
+
   setTimeout(()=>{
     S.deck=shuf([...S.deck]);S.shuffled=true;
+
     document.querySelectorAll('.fcard').forEach(c=>{
       c.classList.remove('shuf');
       c.style.pointerEvents='';
     });
+
     btn.disabled=false;
     document.getElementById('shuf-hint').textContent='Clique em qualquer carta para escolhê-la';
-    document.getElementById('cards-tip').textContent='Clique em uma carta para escolhê-la';
+
+    // esconde loading, revela cartas com animação
+    document.getElementById('shuf-loading').classList.remove('show');
+    // pequeno delay para a transição ficar suave
+    requestAnimationFrame(()=>{
+      cw.classList.add('visible');
+    });
+
     updInstruct();
-  },1250);
+  },1350);
 }
 
 function pickCard(idx){
@@ -680,8 +823,13 @@ function pickCard(idx){
   }
   updInstruct();
   if(S.picked.length===n){
-    document.getElementById('btn-reveal').style.display='inline-block';
-    document.getElementById('shuf-hint').textContent='';
+    // mostra botão revelar no TOPO e rola até ele
+    const revTop=document.getElementById('reveal-top');
+    revTop.style.display='block';
+    // rola suavemente até o pick-box (topo da seleção)
+    setTimeout(()=>{
+      document.getElementById('pick-box').scrollIntoView({behavior:'smooth',block:'center'});
+    },120);
   }
 }
 
@@ -696,17 +844,20 @@ function buildReveal(){
   const is3x3=m.layout==='3x3';
   grid.className='reveal-grid'+(is3x3?' g3x3':'');
 
+  // gera e salva estado invertida para uso no copiar
+  S.revs=S.picked.map(()=>Math.random()<0.22);
+
   if(is3x3&&m.rowLabels){
     m.rowLabels.forEach((lbl,rowIdx)=>{
       const rl=document.createElement('div');rl.className='row-label';rl.textContent=lbl;
       grid.appendChild(rl);
       for(let c=0;c<3;c++){
         const gi=rowIdx*3+c;
-        grid.appendChild(makeRCard(gi,pos[gi],S.picked[gi]));
+        grid.appendChild(makeRCard(gi,pos[gi],S.picked[gi],S.revs[gi]));
       }
     });
   } else {
-    S.picked.forEach((pick,i)=>grid.appendChild(makeRCard(i,pos[i],pick)));
+    S.picked.forEach((pick,i)=>grid.appendChild(makeRCard(i,pos[i],pick,S.revs[i])));
   }
 
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -714,9 +865,8 @@ function buildReveal(){
   }));
 }
 
-function makeRCard(i,posName,pick){
+function makeRCard(i,posName,pick,rev){
   const card=S.deck[pick.cardIdx];
-  const rev=Math.random()<0.22;
   const el=document.createElement('div');el.className='rcard';
   el.innerHTML=`
     <div class="rpos"><span class="rpos-n">${i+1}</span>${posName}</div>
@@ -731,8 +881,37 @@ function makeRCard(i,posName,pick){
   return el;
 }
 
+function copyLeitura(){
+  const pos=getPosArr();
+  const method=getM();
+  let lines='✦ LEITURA DE TAROT ✦\n';
+  lines+='\nPergunta: '+S.q+'\n';
+  lines+='\nMétodo: '+method.name+'\n\n';
+
+  S.picked.forEach((pick,i)=>{
+    const card=S.deck[pick.cardIdx];
+    const rev=S.revs&&S.revs[i];
+    lines+=(i+1)+'. '+pos[i]+' — '+card.name+(rev?' (Invertida)':'')+'\n';
+  });
+
+  lines+='\n✦ ✧ ✦';
+
+  navigator.clipboard.writeText(lines).then(()=>{
+    const btn=document.getElementById('btn-copy');
+    const lbl=document.getElementById('btn-copy-txt');
+    btn.classList.add('copied');
+    btn.querySelector('svg').innerHTML='<polyline points="20 6 9 17 4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+    lbl.textContent='Copiado!';
+    setTimeout(()=>{
+      btn.classList.remove('copied');
+      btn.querySelector('svg').innerHTML='<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>';
+      lbl.textContent='Copiar Leitura';
+    },2400);
+  }).catch(()=>alert('Não foi possível copiar. Tente manualmente.'));
+}
+
 function restart(){
-  S={q:'',mIdx:1,customPos:['Posição 1','Posição 2','Posição 3'],deck:[],picked:[],shuffled:false};
+  S={q:'',mIdx:1,customPos:['Posição 1','Posição 2','Posição 3'],deck:[],picked:[],shuffled:false,revs:[]};
   document.getElementById('q-inp').value='';
   showScreen('s1');
 }
