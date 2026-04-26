@@ -332,6 +332,26 @@ textarea:focus,input[type=text]:focus{border-color:var(--bdr-hi);box-shadow:0 0 
 .btn-copy.copied{border-color:rgba(100,200,120,.5);color:#7edfaa;background:rgba(100,200,120,.06);}
 .btn-copy.copied svg{transform:scale(1.15);}
 
+/* ── claude button ── */
+.btn-claude{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;
+  background:linear-gradient(135deg,#1a0a2e,#3d1a6e,#1a0a2e);background-size:200% 100%;
+  border:1px solid rgba(160,100,255,.5);
+  color:#d4b3ff;
+  font-family:'Cinzel',serif;font-size:.76rem;letter-spacing:.16em;
+  text-transform:uppercase;cursor:pointer;border-radius:4px;padding:14px 22px;
+  transition:all .28s;text-decoration:none;
+}
+.btn-claude:hover{
+  background-position:100% 0;
+  border-color:rgba(180,130,255,.85);
+  color:#e8d4ff;
+  box-shadow:0 0 28px rgba(130,80,255,.35);
+  transform:translateY(-1px);
+}
+.btn-claude svg{flex-shrink:0;}
+
 /* ── zerar button ── */
 .btn-zerar{
   background:transparent;
@@ -473,6 +493,14 @@ textarea:focus,input[type=text]:focus{border-color:var(--bdr-hi);box-shadow:0 0 
   <div class="reveal-grid" id="reveal-grid"></div>
 
   <div class="s4-actions">
+    <a id="btn-claude" class="btn-claude" href="#" onclick="return askClaude()" target="_blank" rel="noopener">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M8 12.5c0-2.21 1.79-4 4-4s4 1.79 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="12" cy="15.5" r="1.2" fill="currentColor"/>
+      </svg>
+      ✦ &nbsp;Pedir ao Claude para Interpretar
+    </a>
     <button class="btn-copy" id="btn-copy" onclick="copyLeitura()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
@@ -879,6 +907,24 @@ function makeRCard(i,posName,pick,rev){
     ${rev?'<div class="rrev">Invertida</div>':''}
   `;
   return el;
+}
+
+function askClaude(){
+  const pos=getPosArr();
+  const method=getM();
+  let prompt='Olá! Fiz uma tiragem de Tarot e gostaria que você interpretasse minha leitura.\n\n';
+  prompt+='❝ '+S.q+' ❞\n\n';
+  prompt+='Método: '+method.name+'\n\n';
+  prompt+='Cartas tiradas:\n';
+  S.picked.forEach((pick,i)=>{
+    const card=S.deck[pick.cardIdx];
+    const rev=S.revs&&S.revs[i];
+    prompt+='• '+pos[i]+': '+card.name+(rev?' (Invertida)':'')+'\n';
+  });
+  prompt+='\nPor favor, faça uma interpretação completa e profunda desta leitura, explorando o significado de cada carta na sua posição e como elas se relacionam entre si para responder à minha pergunta.';
+  const url='https://claude.ai/new?q='+encodeURIComponent(prompt);
+  window.open(url,'_blank','noopener');
+  return false;
 }
 
 function copyLeitura(){
